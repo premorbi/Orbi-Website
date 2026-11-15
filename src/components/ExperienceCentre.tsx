@@ -11,6 +11,8 @@ import {
   User,
   Sparkles,
   Download,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { BRAND_INFO } from '../data/catalogData';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -29,6 +31,7 @@ export const ExperienceCentre: React.FC<ExperienceCentreProps> = ({
     name: '',
     phone: '',
     email: '',
+    city: 'Bengaluru',
     projectType: 'Villa / Standalone Residence',
     stage: 'Under Construction (Rough-in Wiring)',
     preferredDate: '',
@@ -38,49 +41,87 @@ export const ExperienceCentre: React.FC<ExperienceCentreProps> = ({
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [copiedWhatsApp, setCopiedWhatsApp] = useState(false);
+  const [whatsappStatus, setWhatsappStatus] = useState<{
+    dispatchedToAbdul: boolean;
+    greetedClient: boolean;
+    provider: string;
+  }>({ dispatchedToAbdul: false, greetedClient: false, provider: 'none' });
 
-  const getMailtoLink = () => {
-    const recipients = 'abdul@orbiautomatify.com,orbi.engineering@orbiautomatify.com,manusharath@orbiautomatify.com';
-    const subject = encodeURIComponent(`[VIP Visit Request] Bengaluru Experience Centre - ${formData.name || 'Client'}`);
-    const body = encodeURIComponent(
-      `Dear Abdul Mahsheed, Manu Sharath & ORBi Engineering Team,\n\n` +
-      `A new private Experience Centre walkthrough has been requested via www.orbiautomatify.com:\n\n` +
-      `• Client Name: ${formData.name}\n` +
-      `• Phone Number: ${formData.phone}\n` +
-      `• Email Address: ${formData.email || 'Not provided'}\n` +
-      `• Property Category: ${formData.projectType}\n` +
-      `• Construction Stage: ${formData.stage}\n` +
-      `• Preferred Walkthrough Date: ${formData.preferredDate || 'Flexible / To Coordinate'}\n` +
-      `• Specific Automation Interest / Notes: ${formData.notes || 'None'}\n\n` +
-      `Please coordinate calendar schedule at the Bengaluru Flagship Studio.\n\n` +
-      `Best regards,\n${formData.name}`
-    );
-    return `mailto:${recipients}?subject=${subject}&body=${body}`;
+  const normalizeWhatsAppDigits = (rawPhone: string) => {
+    const digits = rawPhone.replace(/\D/g, '');
+    if (digits.length === 10) return `91${digits}`;
+    return digits;
+  };
+
+  const getAbdulLeadMessage = () => {
+    const lines = [
+      'Hello! I filled in your form and would like to know more about your business.',
+      '',
+      `First name: ${formData.name}`,
+      `Email: ${formData.email || 'Not provided'}`,
+      `Phone number: ${formData.phone}`,
+      `City: ${formData.city || 'Bengaluru'}`,
+      `Property: ${formData.projectType}`,
+      `Stage: ${formData.stage}`,
+    ];
+    if (formData.preferredDate) lines.push(`Preferred Date: ${formData.preferredDate}`);
+    if (formData.notes) lines.push(`Notes: ${formData.notes}`);
+    return lines.join('\n');
+  };
+
+  const getAbdulGreetingMessage = () =>
+    `Thank you for contacting ORBI AUTOMATIFY! Please let us know how we can help you.\n\n` +
+    `Hi ${formData.name}, this is Abdul Mahsheed from ORBi AUTOMATIFY. We have received your Bengaluru Experience Centre request (${formData.projectType}). When would you like a callback?`;
+
+  const getAbdulWhatsAppUrl = () =>
+    `https://wa.me/917892551533?text=${encodeURIComponent(getAbdulLeadMessage())}`;
+
+  const getClientGreetingWhatsAppUrl = () => {
+    const clientDigits = normalizeWhatsAppDigits(formData.phone);
+    return `https://wa.me/${clientDigits || '917892551533'}?text=${encodeURIComponent(getAbdulGreetingMessage())}`;
+  };
+
+  const handleCopyMessage = async () => {
+    try {
+      await navigator.clipboard.writeText(getAbdulLeadMessage());
+      setCopiedWhatsApp(true);
+      setTimeout(() => setCopiedWhatsApp(false), 2000);
+    } catch {
+      // Clipboard fallback ignored
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.phone.trim()) {
-      setErrorMessage('Please provide your name and phone number so our team can coordinate your visit.');
+      setErrorMessage('Please provide your name and phone number so Abdul can connect with you on WhatsApp.');
       return;
     }
     setErrorMessage('');
     setIsSubmitting(true);
 
     try {
-      await fetch('/api/book-visit', {
+      const response = await fetch('/api/book-visit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
-    } catch (err) {
-      console.warn('API notification endpoint reached, client backup active');
-    }
 
-    setTimeout(() => {
+      if (response.ok) {
+        const result = await response.json();
+        setWhatsappStatus({
+          dispatchedToAbdul: Boolean(result.whatsappDispatched),
+          greetedClient: Boolean(result.whatsappClientGreeted),
+          provider: result.whatsappProvider || 'none',
+        });
+      }
+    } catch {
+      setWhatsappStatus({ dispatchedToAbdul: false, greetedClient: false, provider: 'client' });
+    } finally {
       setIsSubmitting(false);
       setSubmitted(true);
-    }, 600);
+    }
   };
 
   return (
@@ -300,79 +341,115 @@ export const ExperienceCentre: React.FC<ExperienceCentreProps> = ({
           {/* Right Column: Interactive VIP Visit Booking Form (lg:col-span-7) */}
           <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#161D26] border border-[#DDD3C4] dark:border-[#283342] p-6 sm:p-8 shadow-xl">
             {submitted ? (
-              <div className="py-8 text-center space-y-5 animate-in fade-in">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center ring-8 ring-emerald-500/5">
-                  <CheckCircle2 className="w-9 h-9" />
-                </div>
-                <div className="space-y-1">
-                  <span className="text-[10px] font-['JetBrains_Mono'] uppercase tracking-widest text-[#9E7A17] dark:text-[#E2BE58] font-bold">
-                    VIP Walkthrough Scheduled
+              <div className="py-4 space-y-5 animate-in fade-in">
+                <div className="text-center space-y-1.5">
+                  <div className="w-14 h-14 rounded-full bg-[#1D9F4D]/15 text-[#1D9F4D] mx-auto flex items-center justify-center ring-8 ring-[#1D9F4D]/5">
+                    <WhatsAppIcon className="w-7 h-7" />
+                  </div>
+                  <span className="block text-[10px] font-['JetBrains_Mono'] uppercase tracking-widest text-[#1D9F4D] font-bold pt-1">
+                    WhatsApp Concierge · Abdul Mahsheed
                   </span>
                   <h3 className="font-['Cinzel'] text-2xl sm:text-3xl font-bold text-[#1E2229] dark:text-white">
-                    Email Notification Queued
+                    {whatsappStatus.dispatchedToAbdul
+                      ? 'WhatsApp Sent to Abdul & Client'
+                      : 'Ready to Send on WhatsApp'}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#5C5040] dark:text-[#CBD5E1] max-w-lg mx-auto leading-relaxed">
-                    Thank you, <strong>{formData.name}</strong>. An email notification has been queued for our leadership and engineering team. Abdul Mahsheed and Manu Sharath will reach out to finalize your visit.
+                    Thank you, <strong>{formData.name}</strong>. Your inquiry is formatted for WhatsApp below—tap{' '}
+                    <strong>Send WhatsApp to Abdul</strong> to start the chat immediately.
                   </p>
                 </div>
 
-                {/* Email Recipients Badge */}
-                <div className="p-4 rounded-xl bg-[#FAF7F2] dark:bg-[#1C2532] border border-[#DDD3C4] dark:border-[#2A3544] max-w-lg mx-auto text-left space-y-2.5">
-                  <div className="flex items-center justify-between text-xs font-['JetBrains_Mono']">
-                    <span className="text-[#9E7A17] dark:text-[#E2BE58] font-bold flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5" />
-                      Email Notification Sent To:
-                    </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
-                      ● Dispatch Active
-                    </span>
+                {/* Screenshot-style Dual WhatsApp Chat Preview (Message TO Abdul + Auto Greeting FROM Abdul) */}
+                <div className="rounded-xl overflow-hidden border border-[#DDD3C4] dark:border-[#2A3544] max-w-lg mx-auto shadow-sm">
+                  {/* WhatsApp Header Bar */}
+                  <div className="px-4 py-2.5 bg-[#075E54] text-white flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2">
+                      <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+                      <div>
+                        <span className="font-bold block leading-tight">Abdul Mahsheed · ORBi AUTOMATIFY</span>
+                        <span className="text-[10px] text-emerald-100 font-['JetBrains_Mono']">+91 78925 51533</span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyMessage}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white/15 hover:bg-white/25 text-[10px] font-['JetBrains_Mono'] cursor-pointer transition-colors"
+                    >
+                      {copiedWhatsApp ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      <span>{copiedWhatsApp ? 'Copied' : 'Copy'}</span>
+                    </button>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 font-['JetBrains_Mono'] text-[11px]">
-                    <span className="px-2.5 py-1 rounded bg-white dark:bg-[#141A22] border border-[#E8DFD3] dark:border-[#28323F] text-[#1E2229] dark:text-white font-medium">
-                      abdul@orbiautomatify.com
-                    </span>
-                    <span className="px-2.5 py-1 rounded bg-white dark:bg-[#141A22] border border-[#E8DFD3] dark:border-[#28323F] text-[#1E2229] dark:text-white font-medium">
-                      orbi.engineering@orbiautomatify.com
-                    </span>
-                    <span className="px-2.5 py-1 rounded bg-white dark:bg-[#141A22] border border-[#E8DFD3] dark:border-[#28323F] text-[#1E2229] dark:text-white font-medium">
-                      manusharath@orbiautomatify.com
-                    </span>
+
+                  {/* Chat Thread Surface */}
+                  <div className="p-4 bg-[#EFEAE2] dark:bg-[#0B141A] space-y-3 text-left text-xs">
+                    {/* Lead Bubble -> Message TO Abdul (mirrors screenshot layout) */}
+                    <div className="max-w-[92%] rounded-xl rounded-tl-none bg-white dark:bg-[#202C33] p-3.5 shadow-sm border border-black/5 dark:border-white/5 text-[#111B21] dark:text-[#E9EDEF] space-y-2">
+                      <span className="text-[10px] font-['JetBrains_Mono'] uppercase tracking-wider text-[#0F4C81] dark:text-[#38BDF8] font-bold block">
+                        Message to Abdul (+91 78925 51533)
+                      </span>
+                      <p className="leading-relaxed">
+                        Hello! I filled in your form and would like to know more about your business.
+                      </p>
+                      <div className="space-y-0.5 text-[12px] leading-snug font-normal">
+                        <div>First name: <strong>{formData.name}</strong></div>
+                        <div>Email: <span className="text-[#027EB5] dark:text-[#53BDEB]">{formData.email || 'Not provided'}</span></div>
+                        <div>Phone number: <span className="text-[#027EB5] dark:text-[#53BDEB]">{formData.phone}</span></div>
+                        <div>City: <strong>{formData.city || 'Bengaluru'}</strong></div>
+                        <div>Property: {formData.projectType}</div>
+                        <div>Stage: {formData.stage}</div>
+                        {formData.preferredDate && <div>Preferred Date: {formData.preferredDate}</div>}
+                        {formData.notes && <div>Notes: {formData.notes}</div>}
+                      </div>
+                    </div>
+
+                    {/* Outgoing Greeting Bubble -> Message FROM Abdul / ORBi AUTOMATIFY (mirrors green bubble in screenshot) */}
+                    <div className="ml-auto max-w-[90%] rounded-xl rounded-tr-none bg-[#D9FDD3] dark:bg-[#005C4B] p-3.5 shadow-sm text-[#111B21] dark:text-[#E9EDEF] space-y-1">
+                      <span className="text-[10px] font-['JetBrains_Mono'] uppercase tracking-wider text-[#075E54] dark:text-emerald-300 font-bold block">
+                        Reply from Abdul · ORBi AUTOMATIFY
+                      </span>
+                      <p className="leading-relaxed">
+                        Thank you for contacting ORBI AUTOMATIFY! Please let us know how we can help you.
+                      </p>
+                    </div>
                   </div>
                 </div>
 
-                {/* Direct Action Buttons */}
+                {/* Primary WhatsApp Action Buttons */}
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                   <a
-                    href={getMailtoLink()}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-[#182330] via-[#0F4C81] to-[#1C3B5E] hover:from-[#C59B27] hover:to-[#9E7A17] transition-all shadow-md"
-                    title="Send prefilled email confirmation from your mail client"
+                    href={getAbdulWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-xs font-bold uppercase tracking-wider text-white bg-[#1D9F4D] hover:bg-[#17853F] transition-all shadow-md"
                   >
-                    <Mail className="w-4 h-4 text-[#E2BE58]" />
-                    <span>Send Direct Email Copy</span>
+                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    <span>Send WhatsApp to Abdul</span>
                   </a>
 
                   <a
-                    href={`https://wa.me/917892551533?text=${encodeURIComponent(`Hello Abdul, I have scheduled a VIP visit for ${formData.name} (${formData.phone}) for ${formData.projectType}.`)}`}
+                    href={getClientGreetingWhatsAppUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-3 rounded-lg text-xs font-bold uppercase tracking-wider text-white bg-[#1D9F4D] hover:bg-[#17853F] transition-all shadow-md"
+                    className="inline-flex items-center gap-2 px-4 py-3 rounded-lg text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-[#182330] via-[#0F4C81] to-[#1C3B5E] hover:from-[#C59B27] hover:to-[#9E7A17] transition-all shadow-md"
+                    title="Open WhatsApp reply addressed to client's mobile number from Abdul"
                   >
-                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                    <span>WhatsApp Abdul</span>
+                    <WhatsAppIcon className="w-4 h-4 shrink-0 text-[#25D366]" />
+                    <span>Send Greeting to {formData.name.split(' ')[0] || 'Client'}</span>
                   </a>
 
                   <a
-                    href={`https://wa.me/919110676861?text=${encodeURIComponent(`Hello Manu, I have scheduled a VIP visit for ${formData.name} (${formData.phone}) for ${formData.projectType}.`)}`}
+                    href={`https://wa.me/919110676861?text=${encodeURIComponent(getAbdulLeadMessage().replace('your business', 'ORBi AUTOMATIFY (cc: Manu)'))}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-3 rounded-lg text-xs font-bold uppercase tracking-wider text-white bg-[#1D9F4D] hover:bg-[#17853F] transition-all shadow-md"
+                    className="inline-flex items-center gap-2 px-4 py-3 rounded-lg text-xs font-bold uppercase tracking-wider text-[#1E2229] dark:text-white bg-[#F2ECE1] dark:bg-[#202936] hover:bg-[#1D9F4D] hover:text-white border border-[#DDD3C4] dark:border-[#2C3848] transition-all"
                   >
-                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    <WhatsAppIcon className="w-4 h-4 shrink-0 text-[#1D9F4D]" />
                     <span>WhatsApp Manu</span>
                   </a>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-xs">
                   <button
                     onClick={() => {
                       setSubmitted(false);
@@ -380,13 +457,14 @@ export const ExperienceCentre: React.FC<ExperienceCentreProps> = ({
                         name: '',
                         phone: '',
                         email: '',
+                        city: 'Bengaluru',
                         projectType: 'Villa / Standalone Residence',
                         stage: 'Under Construction (Rough-in Wiring)',
                         preferredDate: '',
                         notes: '',
                       });
                     }}
-                    className="text-xs text-[#7C6C57] dark:text-[#9BA3AF] hover:text-[#1E2229] dark:hover:text-white underline cursor-pointer"
+                    className="text-[#7C6C57] dark:text-[#9BA3AF] hover:text-[#1E2229] dark:hover:text-white underline cursor-pointer"
                   >
                     Schedule Another Visit or Edit Details
                   </button>
@@ -442,7 +520,7 @@ export const ExperienceCentre: React.FC<ExperienceCentreProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-[#1E2229] dark:text-white mb-1">
                       Email Address
@@ -452,6 +530,19 @@ export const ExperienceCentre: React.FC<ExperienceCentreProps> = ({
                       placeholder="ramesh@example.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-lg text-xs bg-[#FAF7F2] dark:bg-[#1C2531] border border-[#DDD3C4] dark:border-[#2D394A] text-[#1E2229] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C59B27]/50"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#1E2229] dark:text-white mb-1">
+                      City
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Bengaluru"
+                      value={formData.city}
+                      onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-lg text-xs bg-[#FAF7F2] dark:bg-[#1C2531] border border-[#DDD3C4] dark:border-[#2D394A] text-[#1E2229] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C59B27]/50"
                     />
                   </div>

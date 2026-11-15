@@ -24,6 +24,7 @@ import {
   ChevronRight,
   AlertTriangle,
 } from 'lucide-react';
+import virtualLivingSuiteImg from '../assets/images/virtual_living_suite_1794703159243.jpg';
 
 export const CoreConceptAnimations: React.FC = () => {
   const [activeConceptTab, setActiveConceptTab] = useState<'connectivity' | 'scenes' | 'remote'>('connectivity');
@@ -788,11 +789,48 @@ export const CoreConceptAnimations: React.FC = () => {
                 {/* Right: Real Residence Actuation Response (md:col-span-7) */}
                 <div className="md:col-span-7 space-y-5">
                   {/* Real Smart Living Space Photograph responding to remote control */}
-                  <div className="relative h-48 sm:h-52 rounded-xl overflow-hidden border border-[#EAE2D5] dark:border-[#2C3848] shadow-md group">
+                  <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-[#EAE2D5] dark:border-[#2C3848] shadow-md group bg-[#12161B]">
                     <img
-                      src="/assets/web/smart_living_lighting.jpg"
+                      src={virtualLivingSuiteImg}
                       alt="Real Wireless Smart Home Remote Operation"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      referrerPolicy="no-referrer"
+                      style={{
+                        filter: `brightness(${(
+                          (simulatedDeviceStates.chandelier ? 0.92 : 0.52) +
+                          (simulatedDeviceStates.curtainsOpen ? 0.14 : -0.1)
+                        ).toFixed(2)})`,
+                      }}
+                      className="w-full h-full object-cover transition-[filter,transform] duration-500 group-hover:scale-[1.02]"
+                    />
+                    {/* Curtain Operation */}
+                    <div className="absolute left-[19.8%] top-[28.8%] w-[60.4%] h-[43.4%] overflow-hidden pointer-events-none">
+                      <div
+                        style={{
+                          width: simulatedDeviceStates.curtainsOpen ? '7.5%' : '50.5%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, #1A2029 0px, #252D38 9px, #12171E 18px)',
+                        }}
+                        className="absolute top-0 bottom-0 left-0 border-r border-[#C59B27]/40 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                      <div
+                        style={{
+                          width: simulatedDeviceStates.curtainsOpen ? '7.5%' : '50.5%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, #1A2029 0px, #252D38 9px, #12171E 18px)',
+                        }}
+                        className="absolute top-0 bottom-0 right-0 border-l border-[#C59B27]/40 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                    </div>
+                    {/* Chandelier Glow */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute left-[34%] top-[18%] w-[32%] h-[36%] transition-opacity duration-500 pointer-events-none"
+                      style={{
+                        opacity: simulatedDeviceStates.chandelier ? 0.9 : 0,
+                        background:
+                          'radial-gradient(circle at 50% 45%, rgba(255,235,175,0.92) 0%, rgba(245,184,65,0.4) 40%, transparent 72%)',
+                        mixBlendMode: 'screen',
+                      }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
                     <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-xs font-['JetBrains_Mono']">

@@ -11,6 +11,9 @@ import {
   Volume2,
 } from 'lucide-react';
 import { BRAND_INFO, CORE_POSSIBILITIES } from '../data/catalogData';
+import virtualLivingSuiteImg from '../assets/images/virtual_living_suite_1794703159243.jpg';
+import virtualVillaFacadeImg from '../assets/images/virtual_villa_facade_1794704263445.jpg';
+import virtualWallTouchImg from '../assets/images/virtual_wall_touch_1794704262472.jpg';
 
 interface HeroProps {
   onExploreAutomation: () => void;
@@ -33,19 +36,19 @@ export const Hero: React.FC<HeroProps> = ({
 
   const heroImages = {
     interior: {
-      src: '/assets/web/smart_living_lighting.jpg',
+      src: virtualLivingSuiteImg,
       label: 'Architectural Living Suite',
-      badge: 'Cove & Recessed Lighting',
+      badge: 'Cove, Chandelier & Dual Curtains',
     },
     villa: {
-      src: '/assets/web/hero_luxury_villa.jpg',
+      src: virtualVillaFacadeImg,
       label: 'Smart Villa Exterior',
-      badge: 'Façade & Landscape Automation',
+      badge: 'Façade Lighting & Dual-Floor Drapes',
     },
     touchpanel: {
-      src: '/assets/catalog/page_01.png',
-      label: 'Catalog Page 1 Suite',
-      badge: 'Wall Touch Screen Sync',
+      src: virtualWallTouchImg,
+      label: 'Wall Touch Suite',
+      badge: 'Glass Touch Panel · Cove & Curtains',
     },
   };
 
@@ -181,30 +184,294 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
               </div>
 
-              {/* Real Architectural Web Photography with Live Ambient Lighting Simulation */}
-              <div className="relative my-4 rounded-xl h-52 sm:h-56 overflow-hidden border border-[#DDD3C4] dark:border-[#2E3948] shadow-inner group">
+              {/* Real Architectural Photography with Live Lighting Dimming & Motorized Curtains across all 3 Tabs */}
+              <div className="relative my-4 rounded-xl aspect-[4/3] w-full overflow-hidden border border-[#DDD3C4] dark:border-[#2E3948] shadow-inner bg-[#12161B] group">
                 <img
                   src={heroImages[heroView].src}
                   alt={heroImages[heroView].label}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  referrerPolicy="no-referrer"
+                  style={{
+                    filter: `brightness(${(
+                      (lightsOn ? 0.56 + (lightLevel / 100) * 0.48 : 0.4) +
+                      (curtainOpen ? 0.12 : -0.08)
+                    ).toFixed(2)})`,
+                  }}
+                  className="w-full h-full object-cover transition-[filter,transform] duration-500 group-hover:scale-[1.02]"
                 />
 
-                {/* Ambient Real-time Lighting simulation overlay on the real photo */}
-                <div
-                  className="absolute inset-0 transition-opacity duration-500 pointer-events-none"
-                  style={{
-                    backgroundColor: lightsOn ? '#E2BE58' : '#0B0F14',
-                    opacity: lightsOn ? (lightLevel / 100) * 0.28 : 0.65,
-                    mixBlendMode: lightsOn ? 'color-dodge' : 'multiply',
-                  }}
-                />
+                {/* TAB 1: LIVING ROOM PERSPECTIVE */}
+                {heroView === 'interior' && (
+                  <>
+                    {/* Panoramic Window Sheer Curtain & Blackout Drapes */}
+                    <div className="absolute left-[19.8%] top-[28.8%] w-[60.4%] h-[43.4%] overflow-hidden pointer-events-none">
+                      <div
+                        style={{
+                          height: curtainOpen ? '18%' : '100%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, rgba(250,245,235,0.68) 0px, rgba(226,216,198,0.48) 7px, rgba(255,252,245,0.72) 14px)',
+                        }}
+                        className="absolute top-0 left-0 right-0 backdrop-blur-[1px] border-b border-[#C59B27]/80 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                      <div
+                        style={{
+                          width: curtainOpen ? '7.5%' : '50.5%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, #1A2029 0px, #252D38 9px, #12171E 18px)',
+                        }}
+                        className="absolute top-0 bottom-0 left-0 border-r border-[#C59B27]/40 shadow-[6px_0_16px_rgba(0,0,0,0.45)] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                      <div
+                        style={{
+                          width: curtainOpen ? '7.5%' : '50.5%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, #1A2029 0px, #252D38 9px, #12171E 18px)',
+                        }}
+                        className="absolute top-0 bottom-0 right-0 border-l border-[#C59B27]/40 shadow-[-6px_0_16px_rgba(0,0,0,0.45)] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                    </div>
+
+                    {/* Ambient Room Darkness Layer */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#070A0F] transition-opacity duration-500 pointer-events-none"
+                      style={{
+                        opacity: lightsOn
+                          ? Math.max(0, (1 - lightLevel / 100) * (curtainOpen ? 0.36 : 0.62))
+                          : curtainOpen
+                          ? 0.45
+                          : 0.78,
+                      }}
+                    />
+
+                    {/* Multi-Zone Lighting Washes (Cove + Chandelier + Art Washers) */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute top-0 left-[10%] right-[10%] h-[28%] transition-opacity duration-500 pointer-events-none"
+                      style={{
+                        opacity: lightsOn ? (lightLevel / 100) * 0.85 : 0,
+                        background:
+                          'radial-gradient(ellipse 85% 95% at 50% 40%, rgba(245,184,65,0.9) 0%, rgba(245,184,65,0.22) 55%, transparent 100%)',
+                        mixBlendMode: 'screen',
+                      }}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute left-[34%] top-[18%] w-[32%] h-[36%] transition-opacity duration-500 pointer-events-none"
+                      style={{
+                        opacity: lightsOn ? (lightLevel / 100) * 0.92 : 0,
+                        background:
+                          'radial-gradient(circle at 50% 45%, rgba(255,235,175,0.92) 0%, rgba(245,184,65,0.4) 40%, transparent 72%)',
+                        mixBlendMode: 'screen',
+                      }}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute left-0 top-[24%] w-[16%] h-[52%] transition-opacity duration-500 pointer-events-none"
+                      style={{
+                        opacity: lightsOn ? (lightLevel / 100) * 0.78 : 0,
+                        background:
+                          'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(252,211,77,0.75) 0%, transparent 78%)',
+                        mixBlendMode: 'screen',
+                      }}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute right-0 top-[24%] w-[16%] h-[52%] transition-opacity duration-500 pointer-events-none"
+                      style={{
+                        opacity: lightsOn ? (lightLevel / 100) * 0.78 : 0,
+                        background:
+                          'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(252,211,77,0.75) 0%, transparent 78%)',
+                        mixBlendMode: 'screen',
+                      }}
+                    />
+                  </>
+                )}
+
+                {/* TAB 2: VILLA FACADE PERSPECTIVE */}
+                {heroView === 'villa' && (
+                  <>
+                    {/* Upper Floor Glass Gallery Windows: Dimming + Sheer & Blackout Drapes */}
+                    <div className="absolute left-[29.6%] top-[23.2%] w-[40.8%] h-[13.8%] overflow-hidden pointer-events-none">
+                      {/* Interior darkness behind glass when Villa lights dim or turn OFF */}
+                      <div
+                        className="absolute inset-0 bg-[#090E17] transition-opacity duration-500"
+                        style={{ opacity: lightsOn ? (1 - lightLevel / 100) * 0.72 : 0.88 }}
+                      />
+                      {/* Warm interior radiance boost when bright */}
+                      <div
+                        className="absolute inset-0 transition-opacity duration-500"
+                        style={{
+                          opacity: lightsOn ? (lightLevel / 100) * 0.55 : 0,
+                          background: 'linear-gradient(180deg, rgba(251,191,36,0.65) 0%, rgba(245,158,11,0.2) 100%)',
+                          mixBlendMode: 'screen',
+                        }}
+                      />
+                      {/* Upper Sheer Curtain */}
+                      <div
+                        style={{
+                          height: curtainOpen ? '18%' : '100%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, rgba(250,245,235,0.65) 0px, rgba(226,216,198,0.45) 6px, rgba(255,252,245,0.7) 12px)',
+                        }}
+                        className="absolute top-0 left-0 right-0 backdrop-blur-[1px] border-b border-[#C59B27]/80 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                      {/* Upper Left & Right Blackout Drapes */}
+                      <div
+                        style={{
+                          width: curtainOpen ? '7%' : '50.5%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, #1A2029 0px, #252D38 7px, #12171E 14px)',
+                        }}
+                        className="absolute top-0 bottom-0 left-0 border-r border-[#C59B27]/40 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                      <div
+                        style={{
+                          width: curtainOpen ? '7%' : '50.5%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, #1A2029 0px, #252D38 7px, #12171E 14px)',
+                        }}
+                        className="absolute top-0 bottom-0 right-0 border-l border-[#C59B27]/40 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                    </div>
+
+                    {/* Ground Floor Living Pavilion Glass Windows: Dimming + Sheer & Blackout Drapes */}
+                    <div className="absolute left-[29.6%] top-[44.3%] w-[40.8%] h-[17.5%] overflow-hidden pointer-events-none">
+                      {/* Interior darkness behind glass when Villa lights dim or turn OFF */}
+                      <div
+                        className="absolute inset-0 bg-[#090E17] transition-opacity duration-500"
+                        style={{ opacity: lightsOn ? (1 - lightLevel / 100) * 0.72 : 0.88 }}
+                      />
+                      {/* Warm interior radiance boost when bright */}
+                      <div
+                        className="absolute inset-0 transition-opacity duration-500"
+                        style={{
+                          opacity: lightsOn ? (lightLevel / 100) * 0.55 : 0,
+                          background: 'linear-gradient(180deg, rgba(251,191,36,0.65) 0%, rgba(245,158,11,0.2) 100%)',
+                          mixBlendMode: 'screen',
+                        }}
+                      />
+                      {/* Ground Sheer Curtain */}
+                      <div
+                        style={{
+                          height: curtainOpen ? '18%' : '100%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, rgba(250,245,235,0.65) 0px, rgba(226,216,198,0.45) 6px, rgba(255,252,245,0.7) 12px)',
+                        }}
+                        className="absolute top-0 left-0 right-0 backdrop-blur-[1px] border-b border-[#C59B27]/80 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                      {/* Ground Left & Right Blackout Drapes */}
+                      <div
+                        style={{
+                          width: curtainOpen ? '7%' : '50.5%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, #1A2029 0px, #252D38 7px, #12171E 14px)',
+                        }}
+                        className="absolute top-0 bottom-0 left-0 border-r border-[#C59B27]/40 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                      <div
+                        style={{
+                          width: curtainOpen ? '7%' : '50.5%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, #1A2029 0px, #252D38 7px, #12171E 14px)',
+                        }}
+                        className="absolute top-0 bottom-0 right-0 border-l border-[#C59B27]/40 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                    </div>
+
+                    {/* Evening Ambient Soffit & Pool Reflection Dimming Layer */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#060911] transition-opacity duration-500 pointer-events-none"
+                      style={{
+                        opacity: lightsOn ? (1 - lightLevel / 100) * 0.42 : 0.62,
+                      }}
+                    />
+
+                    {/* Roof Soffit Strip & Patio Glow Boost when Lights ON */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute left-[14%] right-[14%] top-[14%] h-[14%] transition-opacity duration-500 pointer-events-none"
+                      style={{
+                        opacity: lightsOn ? (lightLevel / 100) * 0.68 : 0,
+                        background:
+                          'radial-gradient(ellipse 90% 70% at 50% 50%, rgba(251,191,36,0.75) 0%, transparent 75%)',
+                        mixBlendMode: 'screen',
+                      }}
+                    />
+                  </>
+                )}
+
+                {/* TAB 3: WALL TOUCH PERSPECTIVE */}
+                {heroView === 'touchpanel' && (
+                  <>
+                    {/* Background Living Room Panoramic Window: Sheer Curtain + Blackout Drapes */}
+                    <div className="absolute left-[21.0%] top-[28.0%] w-[42.1%] h-[48.0%] overflow-hidden pointer-events-none">
+                      <div
+                        style={{
+                          height: curtainOpen ? '18%' : '100%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, rgba(250,245,235,0.68) 0px, rgba(226,216,198,0.48) 7px, rgba(255,252,245,0.72) 14px)',
+                        }}
+                        className="absolute top-0 left-0 right-0 backdrop-blur-[1px] border-b border-[#C59B27]/80 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                      <div
+                        style={{
+                          width: curtainOpen ? '7.5%' : '50.5%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, #1A2029 0px, #252D38 9px, #12171E 18px)',
+                        }}
+                        className="absolute top-0 bottom-0 left-0 border-r border-[#C59B27]/40 shadow-[6px_0_16px_rgba(0,0,0,0.45)] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                      <div
+                        style={{
+                          width: curtainOpen ? '7.5%' : '50.5%',
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, #1A2029 0px, #252D38 9px, #12171E 18px)',
+                        }}
+                        className="absolute top-0 bottom-0 right-0 border-l border-[#C59B27]/40 shadow-[-6px_0_16px_rgba(0,0,0,0.45)] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      />
+                    </div>
+
+                    {/* Ambient Darkness Layer across the Left Room Opening (keeps foreground wall panel crisp) */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute left-0 top-0 bottom-0 w-[64.5%] bg-[#070A0F] transition-opacity duration-500 pointer-events-none"
+                      style={{
+                        opacity: lightsOn
+                          ? Math.max(0, (1 - lightLevel / 100) * (curtainOpen ? 0.36 : 0.62))
+                          : curtainOpen
+                          ? 0.48
+                          : 0.8,
+                      }}
+                    />
+
+                    {/* Ceiling Cove & Living Glow on Left Two-Thirds */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute top-0 left-[2%] w-[58%] h-[32%] transition-opacity duration-500 pointer-events-none"
+                      style={{
+                        opacity: lightsOn ? (lightLevel / 100) * 0.85 : 0,
+                        background:
+                          'radial-gradient(ellipse 85% 90% at 50% 42%, rgba(245,184,65,0.9) 0%, rgba(245,184,65,0.22) 55%, transparent 100%)',
+                        mixBlendMode: 'screen',
+                      }}
+                    />
+
+                    {/* Live Wall Touch Display Sync Strip */}
+                    <div className="absolute left-[79.6%] top-[56.2%] w-[8.4%] px-1 py-0.5 rounded bg-black/80 border border-[#C59B27]/60 text-center pointer-events-none">
+                      <span className="block text-[7px] sm:text-[8px] font-['JetBrains_Mono'] leading-tight text-[#E2BE58] tabular-nums">
+                        {lightsOn ? `${lightLevel}%` : 'OFF'} · {curtainOpen ? 'OPN' : 'CLS'}
+                      </span>
+                    </div>
+                  </>
+                )}
 
                 {/* Status Badges Overlay */}
                 <div className="absolute top-3 left-3 bg-black/75 backdrop-blur-md px-3 py-1 rounded text-[11px] font-['JetBrains_Mono'] text-white shadow">
                   Lighting: {lightsOn ? `${lightLevel}% Tunable` : 'Off'}
                 </div>
                 <div className="absolute top-3 right-3 bg-black/75 backdrop-blur-md px-3 py-1 rounded text-[11px] font-['JetBrains_Mono'] text-[#E2BE58] shadow">
-                  Curtains: {curtainOpen ? 'Open (85%)' : 'Closed'}
+                  Curtains: {curtainOpen ? 'Open (85%)' : 'Blackout Closed'}
                 </div>
                 <div className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-0.5 rounded text-[10px] font-['JetBrains_Mono'] text-slate-300">
                   {heroImages[heroView].badge}
