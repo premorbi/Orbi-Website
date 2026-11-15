@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { HomeyFlowBuilder } from './components/HomeyFlowBuilder';
+import { AutomationSimulation } from './components/AutomationSimulation';
 import { CoreConceptAnimations } from './components/CoreConceptAnimations';
 import { DeviceConnectivityVisualizer } from './components/DeviceConnectivityVisualizer';
 import { WiredEcosystemPipeline } from './components/WiredEcosystemPipeline';
@@ -91,6 +92,9 @@ export default function App() {
 
         {/* Homey-Style Flow Builder Animation: When... And... Then... */}
         <HomeyFlowBuilder />
+
+        {/* Interactive Drag-and-Drop Automation Simulation (Virtual Lights & Shades) */}
+        <AutomationSimulation />
 
         {/* Core Concept Animations: Connectivity, Scenes & Remote Control */}
         <CoreConceptAnimations />

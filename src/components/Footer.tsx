@@ -1,6 +1,7 @@
 import React from 'react';
 import { Download, ArrowUp, MapPin, Phone, Globe } from 'lucide-react';
 import { BRAND_INFO } from '../data/catalogData';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface FooterProps {
   onNavigate: (sectionId: string) => void;
@@ -99,7 +100,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenPrivacyPolicy 
             <div className="space-y-3 text-xs">
               {BRAND_INFO.contacts.map((contact, idx) => (
                 <div key={idx} className="space-y-1">
-                  <span className="text-white font-medium block">{contact.name}</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-white font-medium">{contact.name}</span>
+                    <a
+                      href={`https://wa.me/${contact.whatsappDigits}?text=${encodeURIComponent(`Hello ${contact.firstName}, I'd like to connect regarding ORBi AUTOMATIFY smart home automation.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`WhatsApp ${contact.name}`}
+                      aria-label={`Chat with ${contact.name} on WhatsApp`}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1D9F4D]/20 text-[#34D399] hover:bg-[#1D9F4D] hover:text-white transition-colors text-[10px] font-['JetBrains_Mono'] font-semibold shrink-0"
+                    >
+                      <WhatsAppIcon className="w-3 h-3" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
                   <div className="space-y-0.5">
                     <a
                       href={`tel:${contact.rawPhone}`}

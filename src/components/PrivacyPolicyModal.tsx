@@ -13,6 +13,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { BRAND_INFO } from '../data/catalogData';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface PrivacyPolicyModalProps {
   isOpen: boolean;
@@ -222,9 +223,21 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-3.5 rounded-lg bg-white dark:bg-[#141B24] border border-[#DDD3C4] dark:border-[#273240] space-y-1">
-                <strong className="block text-[#1E2229] dark:text-white">
-                  Abdul Mahsheed
-                </strong>
+                <div className="flex items-center justify-between gap-2">
+                  <strong className="text-[#1E2229] dark:text-white">
+                    Abdul Mahsheed
+                  </strong>
+                  <a
+                    href={`https://wa.me/917892551533?text=${encodeURIComponent("Hello Abdul, I'd like to connect regarding ORBi AUTOMATIFY.")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Chat with Abdul Mahsheed on WhatsApp"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1D9F4D] hover:bg-[#17853F] text-white text-[10px] font-['JetBrains_Mono'] font-semibold transition-colors"
+                  >
+                    <WhatsAppIcon className="w-3 h-3" />
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
                 <span className="text-[11px] text-[#7C6C57] dark:text-[#9BA3AF] block mb-1">
                   Director of Automation & Systems
                 </span>
@@ -245,9 +258,21 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
               </div>
 
               <div className="p-3.5 rounded-lg bg-white dark:bg-[#141B24] border border-[#DDD3C4] dark:border-[#273240] space-y-1">
-                <strong className="block text-[#1E2229] dark:text-white">
-                  Manu Sharath
-                </strong>
+                <div className="flex items-center justify-between gap-2">
+                  <strong className="text-[#1E2229] dark:text-white">
+                    Manu Sharath
+                  </strong>
+                  <a
+                    href={`https://wa.me/919110676861?text=${encodeURIComponent("Hello Manu, I'd like to connect regarding ORBi AUTOMATIFY.")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Chat with Manu Sharath on WhatsApp"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1D9F4D] hover:bg-[#17853F] text-white text-[10px] font-['JetBrains_Mono'] font-semibold transition-colors"
+                  >
+                    <WhatsAppIcon className="w-3 h-3" />
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
                 <span className="text-[11px] text-[#7C6C57] dark:text-[#9BA3AF] block mb-1">
                   Head of Solutions & Architecture
                 </span>

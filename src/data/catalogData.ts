@@ -19,16 +19,20 @@ export const BRAND_INFO = {
   contacts: [
     {
       name: 'Abdul Mahsheed',
+      firstName: 'Abdul',
       role: 'Director of Automation & Systems',
       phone: '+91 78925 51533',
       rawPhone: '+917892551533',
+      whatsappDigits: '917892551533',
       email: 'abdul@orbiautomatify.com',
     },
     {
       name: 'Manu Sharath',
+      firstName: 'Manu',
       role: 'Head of Solutions & Architecture',
       phone: '+91 91106 76861',
       rawPhone: '+919110676861',
+      whatsappDigits: '919110676861',
       email: 'manusharath@orbiautomatify.com',
     },
   ],

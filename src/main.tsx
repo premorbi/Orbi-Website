@@ -5,8 +5,8 @@ import './index.css';
 const container = document.getElementById('root')!;
 
 // The production build pre-renders the app into #root, so hydrate that markup.
-// In dev (#root is empty) fall back to a normal client render.
-if (container.hasChildNodes()) {
+// In dev (#root only contains the <!--app-html--> comment placeholder), fall back to client render.
+if (container.firstElementChild) {
   hydrateRoot(container, <App />);
 } else {
   createRoot(container).render(<App />);

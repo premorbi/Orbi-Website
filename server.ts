@@ -51,7 +51,15 @@ async function startServer() {
   });
   app.use(vite.middlewares);
 
-  const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+  const portArgIndex = process.argv.indexOf('--port');
+  const cliPort = portArgIndex !== -1 ? parseInt(process.argv[portArgIndex + 1], 10) : NaN;
+  const envPort = process.env.PORT ? parseInt(process.env.PORT, 10) : NaN;
+  const port = !Number.isNaN(cliPort)
+    ? cliPort
+    : !Number.isNaN(envPort) && (process.env.NODE_ENV === 'production' || envPort !== 8080)
+      ? envPort
+      : 3000;
+
   app.listen(port, '0.0.0.0', () => {
     console.log(`[ORBi Server] Dev server running on http://0.0.0.0:${port}`);
   });
